@@ -8,7 +8,7 @@ Read this file before inspecting or editing any code inside `MergeGuard`.
 
 Before starting work on any phase or issue:
 1. [README.md](./README.md), [ARCHITECTURE.md](./ARCHITECTURE.md) & [ROADMAP.md](./ROADMAP.md)
-2. [docs/00-INDEX-AND-ROADMAP.md](./docs/00-INDEX-AND-ROADMAP.md) & [docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md](./docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md)
+2. [docs/00-INDEX-AND-ROADMAP.md](./docs/00-INDEX-AND-ROADMAP.md), [docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md) & [docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md](./docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md)
 3. The domain specification doc(s) for the subsystem you are modifying (`docs/01` through `docs/12`)
 4. [docs/13-IMPLEMENTATION-PLAYBOOK.md](./docs/13-IMPLEMENTATION-PLAYBOOK.md) & [docs/14-USER-SETUP-AND-ONBOARDING.md](./docs/14-USER-SETUP-AND-ONBOARDING.md) — follow phases sequentially and never skip verification gates.
 

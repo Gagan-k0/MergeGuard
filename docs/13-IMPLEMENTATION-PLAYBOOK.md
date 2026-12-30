@@ -11,8 +11,8 @@ Never advance to the next phase until the current phase's verification gate pass
 ## Phase 0 — Monorepo Foundation, Open-Source Hygiene & GitHub CI
 
 1. Create root files:
-   - `package.json` (`"workspaces": ["packages/*", "apps/*"]`, scripts: `dev`, `build`, `worker`, `tunnel`, `mcp`, `test`, `typecheck`).
-   - `tsconfig.base.json` (`strict: true`, `noEmit: true`, `allowImportingTsExtensions: true`, `moduleResolution: "bundler"`, `target: "ES2023"`).
+   - `package.json` (`"workspaces": ["packages/*", "apps/*"]`, scripts: `dev`, `build`, `worker`, `tunnel`, `mcp`, `"test": "npm test --workspaces --if-present"`, `typecheck`).
+   - `tsconfig.base.json` (`strict: true`, `noEmit: true`, `allowImportingTsExtensions: true`, `module: "ESNext"`, `moduleResolution: "bundler"`, `target: "ES2023"`). Note: internal relative imports inside `.ts` files MUST use explicit `.ts` extensions (`from "./ids.ts"`) so Node 24 native ESM executes workspace `.ts` exports directly with zero pre-build.
    - `.gitignore` (ignore `node_modules/`, `.next/`, `out/`, `dist/`, `.env*` except `!.env.example`, `*.pem`, `data/`, `*.sqlite*`, `*.vsix`).
    - `.env.example` documenting all Zero-Key, Cloud LLM, Git Host, Auth/RBAC, Tracker, and ChatOps variables.
    - `.github/workflows/ci.yml` executing `npm ci`, `npm run typecheck`, `npm test`, `npm --workspace=apps/web run lint`, `npm run build`, and `npm --workspace=apps/vscode-ext run compile` on Node 24.
@@ -23,13 +23,13 @@ Never advance to the next phase until the current phase's verification gate pass
 ## Phase 1 — `@mergeguard/core`, `@mergeguard/db`, Triage & 4-Layer Config
 
 1. **`packages/core`:**
-   - `src/types.ts` (erasable TS syntax only: `import type`, `as const`, zero `enum`s).
+   - `src/ids.ts` & `src/types.ts` (implement exact canonical types & URL-safe `makeRepoId`/`makePrId` from [16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./16-CANONICAL-CONTRACTS-AND-SCHEMAS.md); erasable TS syntax only).
    - `src/diff.ts` (`parseUnifiedDiff`, `isValidCommentTarget`, `formatNumberedDiff`, `chunkDiffFiles`).
    - `src/triage.ts` (Workflow state classifier, `P0`–`P3` scoring, External-Evidence Gate, manual override).
    - `src/rules.ts` (4-layer enterprise config hierarchy, `.mergeguard.yaml`, `.coderabbit.yaml` compatibility import, `.mergeguard/pre-merge-checks/*.yaml`, `AGENTS.md`/`CLAUDE.md`/`.cursorrules` discovery, glob `path_filters`).
    - `tests/diff.test.ts`, `tests/triage.test.ts`, `tests/rules.test.ts`.
 2. **`packages/db`:**
-   - `src/client.ts` (`resolveDbPath()`, `DatabaseSync`, WAL + foreign_keys + busy_timeout, migration runner `001_initial.sql` covering all 19 tables incl. `chat_relay_sessions`, `users`, `api_keys`, `audit_logs`).
+   - `src/client.ts` (`resolveDbPath()`, `DatabaseSync`, WAL + foreign_keys + busy_timeout, migration runner `001_initial.sql` covering all 21 tables incl. `chat_relay_sessions`, `users`, `api_keys`, `audit_logs`, `worker_heartbeats`, implementing `StorageRepository` with JS ISO-8601 timestamps).
    - `src/seed.ts` (4 repos, 9 demo PRs across all states/priorities + External Gate demo, 3 review runs + comments + walkthroughs + Mermaid diagrams, 4 learnings, sample pre-merge checks, audit logs, and report).
    - Repositories: `prs.ts`, `repos.ts`, `reviews.ts`, `relay.ts`, `learnings.ts`, `graph.ts`, `security.ts`, `reports.ts`, `audit.ts`, `users.ts`, `queue.ts`.
    - `tests/db.test.ts` (isolated temp SQLite file tests).
@@ -102,7 +102,7 @@ Never advance to the next phase until the current phase's verification gate pass
    npx --yes create-next-app@latest apps/web --typescript --app --src-dir --tailwind --eslint --import-alias "@/*" --use-npm --no-agent-feedback --yes
    ```
 2. Configure `apps/web/next.config.ts` (`serverExternalPackages: ["node:sqlite"]`, `transpilePackages` for `@mergeguard/*`).
-3. Implement all API Route Handlers (`/api/*`, `/api/v1/metrics`, `/api/v1/learnings`, `/api/reviews/[runId]/submit-relay`, `/api/webhooks/github`) + optional OIDC/RBAC middleware (`MERGEGUARD_AUTH_MODE=local|oidc`).
+3. Implement all API Route Handlers (`/api/*`, `/api/v1/metrics`, `/api/v1/learnings`, `/api/local-review`, `/api/relays/pending`, `/api/setup/status`, `/api/setup/test`, `/api/reviews/[runId]/submit-relay`, `/api/webhooks/github`) + optional OIDC/RBAC middleware (`MERGEGUARD_AUTH_MODE=local|oidc`).
 4. Implement all Web UI routes (`/`, `/reviews/[prId]`, `/repos`, `/learnings`, `/security`, `/analytics`, `/audit`, `/settings`, `/setup`) with Mermaid diagram viewer and No-Key Chat Relay tab.
 
 **Phase 5 Gate:** `npm run typecheck`, `npm --workspace=apps/web run lint`, and `npm --workspace=apps/web run build` pass cleanly; live server HTTP smoke checks return `200`.
@@ -113,7 +113,7 @@ Never advance to the next phase until the current phase's verification gate pass
 
 1. **`apps/cli`:** Implement `init`, `review` (`--staged`, `--base`, `--agent`, `--prompt-only`, `--json`), `apply-review`, `triage`, `checks`, `security-scan`, `config validate`, `tunnel`, `worker`, plus `apps/cli/skills/mergeguard-review/SKILL.md`.
 2. **`apps/vscode-ext`:** TreeView, `DiagnosticCollection`, *"Fix with AI suggestion"* & *"Export Prompt Pack"* actions, `esbuild` bundle to `out/extension.js`.
-3. **`apps/mcp`:** Stdio/SSE MCP server exposing all **20+ bidirectional tools** (including `mergeguard_list_pending_relays`, `mergeguard_claim_relay_prompt`, `mergeguard_submit_relay_result` so normal chat runs reviews end-to-end with zero API keys!).
+3. **`apps/mcp`:** Stdio/SSE MCP server exposing all **22 bidirectional tools** (including `mergeguard_list_pending_relays`, `mergeguard_prepare_pr_review`, `mergeguard_claim_relay_prompt`, `mergeguard_submit_relay_result` so normal chat runs reviews end-to-end with zero API keys!).
 
 **Phase 6 Gate:** CLI tests pass, VS Code `compile` succeeds, MCP JSON-RPC tool tests (including Chat-Bridge roundtrip!) pass 100%.
 

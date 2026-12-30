@@ -42,18 +42,18 @@ Designed so a user chatting with **Antigravity, Claude, ChatGPT, Gemini, or Curs
 4. Inside their normal chat window, the user says:
    > *"Check MergeGuard for pending reviews and review them."*
 5. The chat assistant calls:
-   - `mergeguard_list_pending_relays` -> finds pending PRs
-   - `mergeguard_claim_relay_prompt` -> receives the complete context-engineered Prompt Pack
+   - `mergeguard_list_pending_relays` -> finds pending PRs (OR `mergeguard_prepare_pr_review(repo, prNumber)` to start directly from chat without opening Web UI!)
+   - `mergeguard_claim_relay_prompt` -> receives the complete context-engineered Prompt Pack matching the `ChatRelaySubmission` contract in [16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./16-CANONICAL-CONTRACTS-AND-SCHEMAS.md)
    - Assistant reasons over the code directly inside the normal chat!
-   - `mergeguard_submit_relay_result` -> sends the structured JSON review back to MergeGuard!
+   - `mergeguard_submit_relay_result` -> sends the structured `ChatRelaySubmission` JSON back to MergeGuard!
 6. MergeGuard validates every line number, merges SARIF findings, persists `review_runs` + `review_comments`, renders Mermaid diagrams in Web UI, and publishes directly to GitHub if connected!
 
 ### Path B — Universal Web / CLI Copy-Paste Relay (Works With ANY Free Browser Chat)
 1. In Web UI (`/reviews/[prId]` -> **"No-Key Chat Relay"** tab) or CLI (`mergeguard review --prompt-only`):
    - Click **"Copy Review Prompt Pack"** (already secret-redacted!).
    - Paste into ChatGPT, Claude, Gemini, or this chat window.
-   - Paste the AI's JSON (or Markdown) reply into the **"Apply AI Response"** box (or `mergeguard apply-review --run <id>`).
-   - MergeGuard parses, validates diff lines, saves to DB, and posts to GitHub!
+   - Paste the AI's JSON (or Markdown-fenced ```` ```json ````) reply into the **"Apply AI Response"** box (or `mergeguard apply-review --run <id>`).
+   - MergeGuard runs `parseRelayResponse()`, validates diff lines, saves to DB, and posts to GitHub!
 
 ### Path C — Local Installed Agent CLI Bridge (`AgentCliProvider`)
 - Opt-in adapter (`MERGEGUARD_AGENT_CLI=claude|codex|gemini`) that invokes the already-signed-in CLI via `execFile` (`shell: false`, strict timeout, stdin prompt pipe) to return structured JSON automatically in background workers!

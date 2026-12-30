@@ -58,11 +58,12 @@ MergeGuard delivers the **entire end-to-end AI code review lifecycle** — inclu
 | [docs/08-TRIAGE-LEARNINGS-AND-CONFIG.md](./docs/08-TRIAGE-LEARNINGS-AND-CONFIG.md) | PR Triage (`P0`–`P3`, External Gate), 4-layer enterprise config hierarchy, Adaptive Learnings |
 | [docs/09-GIT-HOST-AND-INTEGRATION-SPEC.md](./docs/09-GIT-HOST-AND-INTEGRATION-SPEC.md) | GitHub/GitLab/Bitbucket/Azure adapters, Reverse Tunnel, Jira/Linear, Slack/Discord/Teams/Email |
 | [docs/10-WEB-APP-API-AND-UX-SPEC.md](./docs/10-WEB-APP-API-AND-UX-SPEC.md) | Next.js Web Console, No-Key Chat Relay UI, RBAC/SSO/Audit UI, Metrics API & CSV exports |
-| [docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md](./docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md) | `mergeguard` CLI (`init`, `review`, `tunnel`, `worker`), Agent Skills, VS Code & JetBrains specs, 20+ MCP tools |
+| [docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md](./docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md) | `mergeguard` CLI (`init`, `review`, `tunnel`, `worker`), Agent Skills, VS Code & JetBrains specs, 22 MCP tools |
 | [docs/12-SECURITY-TESTING-AND-OPS.md](./docs/12-SECURITY-TESTING-AND-OPS.md) | Threat model, ephemeral sandboxing, offline test pyramid, AI precision/recall evals, Docker Compose |
 | [docs/13-IMPLEMENTATION-PLAYBOOK.md](./docs/13-IMPLEMENTATION-PLAYBOOK.md) | Step-by-step Phase 0 -> Phase 8 build playbook with exact commands and gates |
 | [docs/14-USER-SETUP-AND-ONBOARDING.md](./docs/14-USER-SETUP-AND-ONBOARDING.md) | Complete end-user setup guide (Zero-Key Chat Mode, Ollama, GitHub PAT, GitHub App + Tunnel, Docker) |
 | [docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md](./docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md) | GitHub repo setup, Branch Protection, Milestones, Labels, Projects & Release guide |
+| [docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md) | Shared TypeScript interfaces, URL-safe ID helpers, `StorageRepository` & Relay JSON contracts |
 
 ---
 

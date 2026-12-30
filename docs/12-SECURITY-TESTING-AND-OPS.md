@@ -8,7 +8,7 @@
 | **Prompt Injection** | PR comment or diff instructs AI to ignore rules or approve vulnerable code | Untrusted data wrapped in `<untrusted_*>` delimiters, strict JSON output schema validation, zero write/shell tool execution during PR review. |
 | **Secret Leak to Cloud/Normal Chat** | Developer commits `.env` key or token; Prompt Pack copies it to chat or LLM | Mandatory `redactSecrets()` pass runs on **every** context pack (including `chat_bridge` Prompt Packs!) before output, replacing keys/PEMs with `[REDACTED_SECRET]`. |
 | **Spoofed Webhooks / Tunnel Forgery** | Attacker posts forged webhook directly or over tunnel | Verify `X-Hub-Signature-256` on raw UTF-8 body via `crypto.timingSafeEqual`; Reverse Tunnel forwards raw unmodified body & headers so signature check stays end-to-end. |
-| **Unauthorized Team Access** | Multi-user deployment accessed without role checks | Optional Team Mode (`MERGEGUARD_AUTH_MODE=oidc`) enforces OIDC/GitHub SSO + RBAC (`org_admin`, `maintainer`, `reviewer`, `viewer`) + hashed `mg_` API keys + immutable `audit_logs`. |
+| **Unauthorized Team Access** | Multi-user deployment accessed without role checks or CSRF on local server | Optional Team Mode (`MERGEGUARD_AUTH_MODE=oidc`) enforces OIDC/GitHub SSO + RBAC (`org_admin`, `maintainer`, `reviewer`, `viewer`) + hashed `mg_` API keys + immutable `audit_logs`. Local mode binds `127.0.0.1` by default and validates `Origin` on mutating requests. |
 | **Path Traversal & SSRF** | `b/../../etc/passwd` in diff or private IP webhook URL | Canonical path bounds check (`resolved.startsWith(repoRoot + path.sep)`) and outbound URL blocklist against RFC1918 / `169.254.169.254` metadata IPs. |
 
 ---

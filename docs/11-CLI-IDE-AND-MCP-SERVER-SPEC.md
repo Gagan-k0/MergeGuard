@@ -38,13 +38,14 @@ Installable skill enabling Claude Code, Codex, Gemini CLI, and Antigravity to ex
 
 Runs over **stdio** (for Antigravity, Claude Desktop, Cursor, Windsurf) and optional **HTTP/SSE**. Unlike read-only MCP tools, MergeGuard's MCP server supports **both reading/management AND executing Zero-Key Chat-Bridge reviews right inside your normal chat**!
 
-### Complete MCP Tool Catalog (20 Tools)
+### Complete MCP Tool Catalog (22 Tools)
 
 | Category | Tool Name | Purpose |
 |---|---|---|
 | **Normal-Chat AI Bridge** | `mergeguard_list_pending_relays` | Lists PR reviews waiting in `awaiting_external_ai` for your chat AI to review |
-| *(Zero API Key!)* | `mergeguard_claim_relay_prompt` | Returns the complete secret-redacted 1:1 Context + numbered diff + JSON output contract |
-| | `mergeguard_submit_relay_result` | Accepts structured review JSON from chat -> validates lines, merges SARIF, persists & optionally posts to GitHub |
+| *(Zero API Key!)* | `mergeguard_prepare_pr_review` | Fetches PR diff/context from GitHub directly from chat, creates `awaiting_external_ai` session & returns Prompt Pack in one call |
+| | `mergeguard_claim_relay_prompt` | Returns the complete secret-redacted 1:1 Context + numbered diff + `ChatRelaySubmission` JSON contract |
+| | `mergeguard_submit_relay_result` | Accepts structured `ChatRelaySubmission` JSON from chat -> validates lines, merges SARIF, persists & optionally posts to GitHub |
 | | `mergeguard_prepare_local_relay` | Prepares a zero-key Prompt Pack directly from a local workspace git diff |
 | **Reviews & Walkthroughs** | `mergeguard_trigger_review` | Triggers a PR review (sync, queued, or `chat_bridge` mode) |
 | | `mergeguard_get_pr_review` | Returns walkthrough, Mermaid diagram, effort/risk, slop score & inline comments |

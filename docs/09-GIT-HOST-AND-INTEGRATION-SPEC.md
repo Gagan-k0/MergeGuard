@@ -20,7 +20,11 @@ export interface GitHostAdapter {
 ```
 
 ### Supported Git Platforms (100% Free)
-1. **GitHub & GitHub Enterprise Server (`GITHUB_API_URL`):** GitHub App (`RS256` JWT via `node:crypto`) or `GITHUB_TOKEN` PAT, `X-Hub-Signature-256` verification, Checks API, ```` ```suggestion ```` blocks, GraphQL `resolveReviewThread`.
+1. **GitHub & GitHub Enterprise Server (`GITHUB_API_URL`):**
+   - Auth: GitHub App (`RS256` JWT via `node:crypto`) or `GITHUB_TOKEN` PAT, `X-Hub-Signature-256` verification.
+   - **Large PR Diff Fallback:** Request `Accept: application/vnd.github.v3.diff`; if GitHub returns `406 Not Acceptable` (>300 files / >20k diff lines), paginate `GET /pulls/{n}/files?per_page=100` and assemble per-file patches cleanly.
+   - **Multi-Line Review Comment Mapping:** Map internal `{ path, line, endLine }` to GitHub's `POST /pulls/{n}/reviews`: single-line uses `{ path, line, side: "RIGHT", body }`; multi-line (`endLine > line`) uses `{ path, start_line: line, start_side: "RIGHT", line: endLine, side: "RIGHT", body }`. Any `422` unanchored item falls back into `<!-- mergeguard:walkthrough -->`.
+   - Checks API (`POST /check-runs`) & GraphQL `resolveReviewThread` for `@mergeguard resolve`.
 2. **GitLab (Cloud & Self-Managed):** `GITLAB_TOKEN`, `X-Gitlab-Token` timing-safe verification, Diff Discussions (`position` object), Commit Statuses.
 3. **Bitbucket (Cloud & Data Center):** App Password / Token, `X-Hub-Signature` verification, inline comments, Build Statuses.
 4. **Azure DevOps (PAT & Microsoft Entra ID):** PR Threads (`threadContext`), PR Statuses, Service Hooks.

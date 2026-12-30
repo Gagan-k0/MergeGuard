@@ -29,7 +29,7 @@ erDiagram
 ### A. Repositories & 4-Layer Config Cache
 ```sql
 CREATE TABLE IF NOT EXISTS repositories (
-  id TEXT PRIMARY KEY,                      -- "${provider}:${owner}/${repo}"
+  id TEXT PRIMARY KEY,                      -- URL-safe makeRepoId(provider, fullName) -> "repo_<16hex>"
   provider TEXT NOT NULL DEFAULT 'github',  -- "github" | "gitlab" | "bitbucket" | "azure"
   owner TEXT NOT NULL,
   repo TEXT NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS repositories (
 ### B. Pull Requests & Triage State
 ```sql
 CREATE TABLE IF NOT EXISTS pull_requests (
-  id TEXT PRIMARY KEY,                      -- "${provider}:${repo}#${number}"
+  id TEXT PRIMARY KEY,                      -- URL-safe makePrId(provider, repo, number) -> "pr_<16hex>"
   repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
   repo TEXT NOT NULL,
   number INTEGER NOT NULL,
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS review_runs (
   merge_risk TEXT,                          -- "Minimal" | "Low" | "Medium" | "High" | "Critical"
   slop_assessment_json TEXT,
   attack_surface_json TEXT,                 -- JSON AttackSurfaceDelta
-  github_summary_comment_id TEXT,
+  external_summary_comment_id TEXT,         -- GitHub/GitLab/Bitbucket/Azure summary comment ID
   prompt_tokens INTEGER NOT NULL DEFAULT 0,
   completion_tokens INTEGER NOT NULL DEFAULT 0,
   duration_ms INTEGER NOT NULL DEFAULT 0,
@@ -337,12 +337,21 @@ CREATE TABLE IF NOT EXISTS job_queue (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS worker_heartbeats (
+  worker_id TEXT PRIMARY KEY,
+  last_seen_at TEXT NOT NULL,
+  active_job_id TEXT,
+  host_info TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version INTEGER PRIMARY KEY,
   name TEXT NOT NULL,
   applied_at TEXT NOT NULL
 );
 ```
+
+> **Cross-Database Rule (`StorageRepository`):** Never embed dialect-specific SQL (`datetime('now')`, `INSERT OR IGNORE`) outside `SqliteStorageRepository`. Always generate UTC ISO-8601 timestamps in Node (`new Date().toISOString()`) and follow the `StorageRepository` contract in [16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./16-CANONICAL-CONTRACTS-AND-SCHEMAS.md).
 
 ---
 

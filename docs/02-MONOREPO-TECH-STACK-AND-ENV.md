@@ -6,20 +6,31 @@
 MergeGuard/
 ├── .github/
 │   ├── workflows/
-│   │   └── ci.yml                      # Node 24 test, typecheck, lint, web build, vscode compile
+│   │   ├── ci.yml                      # Docs check + Node 24 test, typecheck, lint, web build, vscode compile
+│   │   ├── pr-hygiene.yml              # Conventional Commit PR title enforcement
+│   │   └── release.yml                 # Tag-based GitHub Release publisher
+│   ├── CODEOWNERS
+│   ├── dependabot.yml
+│   ├── labels.json
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── .env.example
+├── .gitattributes
 ├── .gitignore
 ├── AGENTS.md
 ├── ARCHITECTURE.md
+├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── LICENSE                             # Apache-2.0
+├── NOTICE
 ├── README.md
+├── ROADMAP.md
 ├── SECURITY.md
 ├── package.json                        # npm workspaces: ["packages/*", "apps/*"]
 ├── tsconfig.base.json
+├── scripts/
+│   └── check-docs.mjs                  # Zero-dependency link/Mermaid/secret integrity script
 ├── data/                               # git-ignored; holds mergeguard.sqlite
 ├── deploy/                             # Phase 8 Docker Compose (web, worker, sandbox, postgres)
 ├── evals/                              # Phase 8 AI precision/recall benchmark dataset & runner
@@ -108,7 +119,8 @@ Avoids native C++ compilation failures on Windows/macOS/Linux while supporting W
 Webhooks return `202` in `<200ms` using `BEGIN IMMEDIATE` SQLite claiming, retries with exponential backoff, and stale-lock recovery—zero Redis install needed locally.
 
 ### ADR-003: Erasable TypeScript Syntax Across All `packages/*` & `apps/*`
-Ban TS `enum`, `namespace`, and constructor parameter properties; always use `import type` and `as const` union arrays so Node 24 executes `.ts` directly.
+- **Node 24 Verification:** Verified on `Node v24.16.0` (`process.features.typescript === "strip"`): symlinked npm workspace packages (`packages/*/src/index.ts`) execute natively via `node --test` with zero pre-build step when internal relative imports end in `.ts`.
+- **Rule:** Ban TS `enum`, `namespace`, and constructor parameter properties; always use `import type` and `as const` union arrays. Enforce via convention & ESLint (keep `tsconfig.base.json` compatible with TS `5.7+` by setting `"allowImportingTsExtensions": true`, `"noEmit": true`, `"moduleResolution": "bundler"` without requiring TS `5.8`-only `"erasableSyntaxOnly"`).
 
 ### ADR-004: Zero-SDK-Bloat Multi-Provider & Zero-Key AI Bridge (`packages/llm`)
 Instead of coupling to a single paid SaaS API SDK, MergeGuard implements a clean `AiInferenceEngine` supporting **5 execution modes**:

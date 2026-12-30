@@ -24,15 +24,18 @@ Built with **Next.js App Router + TypeScript + Tailwind CSS** (`export const dyn
 
 | Endpoint | Methods | Purpose |
 |---|---|---|
-| `/api/health` | `GET` | `{ ok, db, activeAiBackend, authMode, githubMode, workerLastSeen }` |
+| `/api/health` | `GET` | `{ ok, db, activeAiBackend, authMode, githubMode, workerAlive, workerLastSeen }` |
 | `/api/prs` | `GET` | Filterable PR queue + unfiltered `summary` |
-| `/api/prs/[id]/override` | `POST` | Set/clear manual priority override + write `audit_logs` |
+| `/api/prs/[id]/override` | `POST` | Set/clear manual priority override (`id` is URL-safe `pr_<16hex>`) + write `audit_logs` |
 | `/api/sync` | `POST` | Sync open PRs from GitHub/GitLab/Bitbucket/Azure |
 | `/api/seed` | `POST` | Reset offline demo dataset |
 | `/api/reviews` | `GET` | List review runs |
 | `/api/reviews/[runId]` | `GET` | Fetch review run, comments, pre-merge checks & chat relay prompt pack |
-| `/api/reviews/run` | `POST` | Start review (`mode: "sync" \| "queue" \| "chat_bridge"`) |
-| `/api/reviews/[runId]/submit-relay` | `POST` | Submit Normal-Chat / Copy-Paste AI review JSON -> validates lines, persists & optionally publishes to GitHub |
+| `/api/reviews/run` | `POST` | Start review (`mode: "sync" \| "queue" \| "chat_bridge"`). Note: if background worker is offline (`workerAlive: false`), UI defaults to `"sync"` or `"chat_bridge"` so reviews never hang |
+| `/api/reviews/[runId]/submit-relay` | `POST` | Submit Normal-Chat / Copy-Paste AI `ChatRelaySubmission` -> validates lines, persists & optionally publishes to GitHub |
+| `/api/relays/pending` | `GET` | Lists review runs currently in `status = "awaiting_external_ai"` |
+| `/api/local-review` | `POST` | Local IDE/CLI diff review endpoint sharing local Code Graph & Learnings (requires `Bearer mg_...` when `MERGEGUARD_AUTH_MODE=oidc`) |
+| `/api/setup/status`, `/api/setup/test` | `GET`, `POST` | Onboarding wizard status & non-destructive connectivity check (Ollama / GitHub / LLM) |
 | `/api/reviews/[runId]/stream` | `GET` | SSE live stage progress |
 | `/api/reviews/comments/[commentId]` | `PATCH`, `POST` | Update status OR create linked Jira/Linear/GitHub issue from comment |
 | `/api/repos`, `/api/repos/[id]/index` | `GET`, `POST`, `PATCH` | Manage repos, config overrides, knowledge repos & rebuild AST Code Graph |

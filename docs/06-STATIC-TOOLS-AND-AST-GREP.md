@@ -11,7 +11,7 @@ Every static, SAST, secret, supply-chain, IaC, container, and OpenAPI check in *
 3. **Zero-Install Built-In Analyzers (Always Active):**
    - **Secret & PII Detector:** Regex + Shannon-entropy detection for AWS keys, GitHub PATs, Stripe keys, Slack webhooks, PEM private keys, DB URLs with passwords, and unmasked PII sinks.
    - **Dangerous Code Sink Detector:** `eval()`, `new Function()`, shell injection (`exec` + interpolation), `dangerouslySetInnerHTML`, `rejectUnauthorized: false`, raw SQL string concatenation.
-   - **Supply-Chain & Lockfile Guard:** Inspects modified `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml` for suspicious `postinstall`/`preinstall` scripts, git/tarball URLs, and queries OSV (`https://api.osv.dev/v1/querybatch`, or local `osv-scanner` when installed) for known CVEs & malicious packages!
+   - **Supply-Chain & Lockfile Guard:** Inspects modified `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml` for suspicious `postinstall`/`preinstall` scripts, git/tarball URLs, and queries OSV (`https://api.osv.dev/v1/querybatch`, `4s` timeout, graceful skip when offline/air-gapped, or local `osv-scanner` when installed) for known CVEs & malicious packages!
 4. **Universal SARIF Normalizer (`src/sarif.ts`):**
    - Normalizes all tool outputs to `StaticFinding` (`tool`, `ruleId`, `path`, `line`, `endLine`, `severity`, `category`, `title`, `message`, `fixPatch`, `cweId`, `packageName`).
 
