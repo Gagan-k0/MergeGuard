@@ -39,9 +39,9 @@ Cross-checked against every publicly documented CodeRabbit Free, Essentials/Pro,
 | | **Installed Agent CLI Bridge:** Auto-invoke local authenticated `claude` / `codex` / `gemini` / `opencode` CLIs | `packages/llm` | P2 |
 | | **Local Free Models:** Native Ollama, LM Studio, vLLM offline inference | `packages/llm` | P2 |
 | | **Optional Cloud API Keys:** Gemini, OpenAI, Anthropic, OpenRouter with fast/deep task routing | `packages/llm` | P2 |
-| **PR Reviews** | Multi-layered line-by-line bug, security, race-condition, null-safety & logic comments | `packages/core` | P2 |
+| **PR Reviews** | Multi-layered line-by-line bug, security, race-condition, null-safety & logic comments + **Stage 3 Critic Verifier** | `packages/core` | P2 |
 | | Native one-click ```` ```suggestion ```` commit patches + **AI Agent Handoff Prompt** per comment | `packages/core`, `packages/git-hosts` | P2 / P4 |
-| | Incremental commit reviews (`synchronize`) vs `@mergeguard full review` | `packages/core`, `packages/git-hosts` | P4 |
+| | Rebase-safe incremental reviews (`last_reviewed_sha`), duplicate fingerprints & auto-resolved threads | `packages/core`, `packages/git-hosts` | P2 / P4 |
 | | Rate-limit free unlimited public & private repositories | `packages/db`, `packages/git-hosts` | P4 |
 | **Walkthroughs** | High-level "What & Why" summary + logically grouped file cohorts | `packages/core` | P2 |
 | | Context-driven Mermaid diagrams (`sequenceDiagram`, `flowchart`, `erDiagram`, `classDiagram`) | `packages/core`, `apps/web` | P2 / P5 |
@@ -59,7 +59,7 @@ Cross-checked against every publicly documented CodeRabbit Free, Essentials/Pro,
 | **Pre-Merge Gates** | Built-in checks: PR title/desc, Docstring coverage threshold (configurable, default 70–80%), Linked issue scope | `packages/core` | P3 |
 | | Custom natural-language checks (`.mergeguard.yaml` & `.mergeguard/pre-merge-checks/*.yaml`) in Warning or Error mode | `packages/core`, `packages/git-hosts` | P3 / P4 |
 | **Chat & Finishing** | `@mergeguard` commands: `review`, `full review`, `configuration`, `pause`, `resume`, `resolve`, `help` + Q&A | `packages/core`, `packages/git-hosts` | P4 |
-| | Finishing Touches: generate unit tests, generate docstrings, simplify code, fix unresolved comments, **merge conflict helper** | `packages/core`, `packages/git-hosts` | P4 |
+| | Finishing Touches: checkboxes (`issue_comment: edited`), unit tests, docstrings, simplify, fix unresolved, **merge conflict helper** | `packages/core`, `packages/git-hosts` | P4 |
 | | CI/CD Pipeline Failure Diagnosis from failed Actions/CI logs | `packages/core`, `packages/git-hosts` | P4 |
 | **PR Triage** | Cross-repo queue + deterministic workflow states + explainable `P0`–`P3` scoring + **External-Evidence Gate** + actions | `packages/core`, `apps/web` | P1 / P5 |
 | **Rules & Memory** | 4-layer enterprise config hierarchy (`.mergeguard.yaml` / `.coderabbit.yaml` import -> Central Repo -> Env YAML -> Defaults) | `packages/core` | P1 / P7 |

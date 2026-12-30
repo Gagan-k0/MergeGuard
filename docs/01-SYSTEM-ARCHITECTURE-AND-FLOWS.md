@@ -26,17 +26,19 @@ sequenceDiagram
   WH-->>GH: 202 Accepted (<200ms)
 
   WK->>DB: Atomic claim next pending job
-  WK->>GH: Fetch PR diff, changed files, config hierarchy, AGENTS.md, linked issue
+  WK->>GH: Check commit ancestry (compare lastReviewedSha...headSha for rebase/incremental delta)
+  WK->>GH: Fetch PR diff (or paginated files on 406), config hierarchy, AGENTS.md, linked issue
   WK->>CTX: Build/update AST Code Graph (1-2 hop callers/tests) & Attack Surface delta
   par Deterministic Security & Policy Analysis
     WK->>TLS: Run secret scan, OSV supply-chain check, ast-grep, linters -> SARIF
     WK->>CTX: Compute AI Slop score & evaluate Pre-Merge Checks
   end
-  WK->>AI: Stage 1 (Walkthrough, File Cohorts, Mermaid Diagram, Effort, Risk, Attack Surface)
-  WK->>AI: Stage 2 (Line-by-Line Findings, native suggestions, AI Agent Handoff Prompts)
-  WK->>WK: Validate line offsets against unified diff hunks & deduplicate vs SARIF
+  WK->>AI: Dynamic Planner + Stage 1 (Walkthrough, Cohorts, Mermaid, Effort, Risk, Attack Surface)
+  WK->>AI: Stage 2 Generator (Line-by-Line Findings, suggestions, AI Agent Handoff Prompts)
+  WK->>AI: Stage 3 Independent Critic Verifier (Audit symbols, rules, confidence >= 0.70)
+  WK->>WK: Validate line offsets, deduplicate via comment fingerprints & auto-resolve fixed threads
   WK->>DB: Save review_runs, review_comments, pre_merge_check_results, audit_log
-  WK->>GH: Upsert Walkthrough + Batch inline suggestions + Blocking/Warning Check Runs
+  WK->>GH: Upsert Walkthrough + Batch inline suggestions + Auto-resolve old threads + Check Runs
 ```
 
 ---
@@ -88,9 +90,9 @@ sequenceDiagram
   participant AI as AI Inference Router
   participant DB as Database (Learnings & Audit)
 
-  DEV->>GH: Comments "@mergeguard generate unit tests" or replies to inline thread
-  GH->>WH: issue_comment / pull_request_review_comment (created)
-  WH->>WH: Ignore bot self-comments (<!-- mergeguard: -->)
+  DEV->>GH: Comments "@mergeguard generate unit tests" or checks a Walkthrough box
+  GH->>WH: issue_comment (created/edited) or pull_request_review_comment (created)
+  WH->>WH: Ignore bot self-comments unless newly checked Walkthrough action box
   WH->>DB: Enqueue chat_reply job
   WH-->>GH: 202 Accepted
 

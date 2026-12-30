@@ -82,3 +82,29 @@ Designed so a user chatting with **Antigravity, Claude, ChatGPT, Gemini, or Curs
   - `suggestionCode`: exact drop-in replacement lines for GitHub ```` ```suggestion ````
   - `aiAgentPrompt`: crisp, copy-pasteable engineering prompt containing file path, line, invariant broken, and test requirement so the developer can hand the fix straight to any coding agent!
 - Applies `.mergeguard.yaml` `reviews.profile` (`essential | balanced | assertive`) and deduplicates against static/SARIF findings.
+
+---
+
+## 5. Multi-Agent Verification, Incremental Rebases & Duplicate Suppression
+
+### A. Dynamic Review Planner (`fast` tier)
+Before Stage 2 inspects diff hunks, a lightweight Planner evaluates changed file paths, labels, and Attack Surface Delta to create a structured **Review Checklist** (e.g., *"Verify migration rollback SQL; trace callers of `verifyToken`; check OSV lockfile diff"*). This steers Stage 2 away from generic commentary toward high-risk invariants.
+
+### B. Stage 3 Independent Critic / Verifier Pass (`packages/core/src/critic.ts`)
+To prevent hallucinations and self-confirmation bias, candidate comments from Stage 2 are audited in an **independent context window** (without inheriting Stage 2's chain-of-thought) against 4 deterministic + AI checks:
+1. **Symbol & Line Reality Check:** Does the cited variable, method, or file path exist in the diff hunk / Code Graph excerpt?
+2. **Guideline Compliance:** Does the finding contradict any active repo `learning` or `path_instruction`?
+3. **Actionability Gate:** Rejects vague praise/restatement or low-confidence (`< 0.70`) speculation.
+4. **Deduplication:** Drops any candidate matching an open `review_comments.fingerprint` on the PR.
+Dropped findings increment `review_runs.critic_dropped_count` for observability in `/analytics`.
+
+### C. Incremental Commits, Force-Push/Rebase Safety & Auto-Resolution
+When a PR updates (`synchronize`) with an existing `last_reviewed_sha`:
+1. Call `gitHost.compareCommits(repo, lastReviewedSha, headSha)`.
+2. **If `status === "ahead"` (Normal Incremental Push):**
+   - Review **only** the delta commits `lastReviewedSha..headSha`.
+   - Inspect open `review_comments` touching files modified in the delta: if the flagged lines were fixed cleanly, auto-resolve the thread (`resolveThread`) and update `status = "resolved"`.
+3. **If `status === "diverged"` or `404` (Rebase / Squash / Force-Push):**
+   - Do **not** diff `lastReviewedSha..headSha` (which pulls in unrelated `main` history).
+   - Fall back safely to the full PR diff (`baseBranch...headSha`) while suppressing duplicate re-posts using `review_comments.fingerprint`.
+4. Update `pull_requests.last_reviewed_sha = headSha` only after review completion.

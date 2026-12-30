@@ -117,6 +117,8 @@ export interface PrInput {
   slopScore: number;
   source: "demo" | GitProvider;
   reviewsPaused: boolean;
+  lastReviewedSha: string | null;
+  processedWalkthroughActions: string[];
   updatedAt: string; // ISO-8601
 }
 
@@ -208,6 +210,9 @@ export interface ReviewCommentRecord extends ReviewCommentInput {
   prId: string;
   externalCommentId: string | null;
   side: "RIGHT";
+  fingerprint: string;
+  verifiedByCritic: boolean;
+  criticConfidence: number;
   externalIssueKey: string | null;
   status: "open" | "resolved" | "applied" | "dismissed";
   createdAt: string;
@@ -236,6 +241,7 @@ export interface ReviewRunRecord {
   externalSummaryCommentId: string | null;
   promptTokens: number;
   completionTokens: number;
+  criticDroppedCount: number;
   durationMs: number;
   errorMessage: string | null;
   createdAt: string;

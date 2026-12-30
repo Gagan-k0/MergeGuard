@@ -21,9 +21,12 @@ Evaluated via configured AI backend (`ChatBridgeProvider`, `Ollama`, `AgentCli`,
 
 ---
 
-## 2. Interactive PR Chat & Finishing Touches (`@mergeguard`)
+## 2. Interactive PR Chat, Walkthrough Checkboxes & Finishing Touches (`@mergeguard`)
 
-Triggered via PR comments, interactive Walkthrough checkboxes, or CLI/Web UI:
+Triggered via PR comments (`issue_comment: created`), **interactive Walkthrough checkboxes** (`issue_comment: edited` on `<!-- mergeguard:walkthrough -->`), or CLI/Web UI:
+
+- **Checkbox Idempotency:** Each checked `[x]` action item inside the Walkthrough comment is tracked in `pull_requests.processed_walkthrough_actions_json` so subsequent edits on other checkboxes never re-trigger an already-completed action.
+- **Custom Finishing Touch Recipes & Delivery Modes:** Teams can define custom finishing recipes in `.mergeguard.yaml` (`finishing_touches.custom_recipes`) and choose how generated code (unit tests, docstrings, conflict fixes) is delivered (`apply_mode: "comment_patch" | "commit_to_branch" | "stacked_pr"`).
 
 | Command / Finishing Touch | Behavior |
 |---|---|

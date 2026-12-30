@@ -53,9 +53,10 @@ Never advance to the next phase until the current phase's verification gate pass
    - `src/budgeter.ts` (1:1 context assembler respecting token budget + redaction).
    - `tests/context.test.ts`.
 3. **Orchestrators in `packages/core`:**
-   - `src/reviewPipeline.ts` (Stage 1 Walkthrough/Cohorts/Mermaid/Effort/Risk/Attack Surface + Stage 2 Line Findings + `aiAgentPrompt` + profile filter + line validation/salvage + Chat Bridge pause/resume).
-   - `src/chatEngine.ts` (`@mergeguard` commands + Q&A + `extractLearningFromReply`).
-   - `tests/pipeline.test.ts`.
+   - `src/planner.ts` & `src/critic.ts` (Dynamic Review Planner + Stage 3 Independent Critic Verifier filtering hallucinations, rule contradictions & duplicates).
+   - `src/reviewPipeline.ts` (Planner + Stage 1 Walkthrough/Cohorts/Mermaid/Effort/Risk/Attack Surface + Stage 2 Line Findings + Stage 3 Critic + `aiAgentPrompt` + rebase/incremental delta + auto-resolve fixed threads + Chat Bridge pause/resume).
+   - `src/chatEngine.ts` (`@mergeguard` commands + Walkthrough checkbox dispatcher + Q&A + `extractLearningFromReply`).
+   - `tests/pipeline.test.ts` (covers Planner, Critic dropping hallucinated symbols, rebase fallback & dedup).
 
 **Phase 2 Gate:** All tests in `packages/core`, `packages/db`, `packages/llm`, `packages/context` pass; `typecheck` passes.
 
@@ -84,8 +85,8 @@ Never advance to the next phase until the current phase's verification gate pass
 1. **`packages/git-hosts`:**
    - `GitHostAdapter` interface (`src/types.ts`).
    - `src/github/auth.ts` (`RS256` App JWT via `node:crypto`, cached installation token, `verifyWebhookSignature` with `crypto.timingSafeEqual`).
-   - `src/github/client.ts` (App or PAT sync, PR diff, files, failed Actions logs, Check Runs, GraphQL `resolveReviewThread`, `GITHUB_API_URL` GHES support).
-   - `src/github/publisher.ts` (idempotent `<!-- mergeguard:walkthrough -->`, batch review + ```` ```suggestion ```` with `422` fallback, replies).
+   - `src/github/client.ts` (App or PAT sync, `compareCommits` rebase/ancestor check, PR diff with `406` paginated fallback, files, failed Actions logs, Check Runs, GraphQL `resolveReviewThread`, `GITHUB_API_URL` GHES support).
+   - `src/github/publisher.ts` (idempotent `<!-- mergeguard:walkthrough -->`, multi-line `start_line`/`line` batch review + ```` ```suggestion ```` with `422` fallback, replies).
    - `src/tunnel.ts` (Reverse Tunnel client preserving raw headers & UTF-8 bytes).
    - `tests/github.test.ts` & `tests/tunnel.test.ts`.
 2. **Worker (`apps/cli/src/worker.ts`):**

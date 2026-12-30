@@ -8,6 +8,7 @@ export interface GitHostAdapter {
   verifyWebhook(headers: Record<string, string | undefined>, rawBody: string): boolean;
   parseWebhookEvent(headers: Record<string, string | undefined>, payload: unknown): NormalizedGitEvent | null;
   listOpenPrs(repoFullName: string, limit?: number): Promise<PrInput[]>;
+  compareCommits(repoFullName: string, baseSha: string, headSha: string): Promise<"ahead" | "diverged" | "identical" | "unknown">;
   getPrDiff(repoFullName: string, prNumber: number): Promise<string>;
   getFileContent(repoFullName: string, filePath: string, ref: string): Promise<string | null>;
   getFailedCiLogs(repoFullName: string, headSha: string): Promise<string | null>;

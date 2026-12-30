@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS pull_requests (
   slop_score INTEGER NOT NULL DEFAULT 0,
   source TEXT NOT NULL DEFAULT 'demo',
   reviews_paused INTEGER NOT NULL DEFAULT 0,
+  last_reviewed_sha TEXT,                          -- tracks incremental anchor for rebase/force-push safety
+  processed_walkthrough_actions_json TEXT NOT NULL DEFAULT '[]', -- idempotent Walkthrough checkbox guard
   workflow_state TEXT NOT NULL,                    -- "blocked_by_ci" | "waiting_on_author" | "ready_to_merge" | "awaiting_review"
   next_action TEXT NOT NULL,
   requires_action INTEGER NOT NULL DEFAULT 1,
@@ -119,6 +121,7 @@ CREATE TABLE IF NOT EXISTS review_runs (
   external_summary_comment_id TEXT,         -- GitHub/GitLab/Bitbucket/Azure summary comment ID
   prompt_tokens INTEGER NOT NULL DEFAULT 0,
   completion_tokens INTEGER NOT NULL DEFAULT 0,
+  critic_dropped_count INTEGER NOT NULL DEFAULT 0, -- findings filtered by Stage 3 Critic Verifier
   duration_ms INTEGER NOT NULL DEFAULT 0,
   error_message TEXT,
   created_at TEXT NOT NULL,
@@ -154,6 +157,9 @@ CREATE TABLE IF NOT EXISTS review_comments (
   body_md TEXT NOT NULL,
   suggestion_code TEXT,
   ai_agent_prompt TEXT,
+  fingerprint TEXT,                         -- SHA-256(prId + path + category + normalizedTitle) for dedup
+  verified_by_critic INTEGER NOT NULL DEFAULT 1,
+  critic_confidence REAL NOT NULL DEFAULT 1.0,
   external_issue_key TEXT,                  -- Created Jira/Linear issue if filed from comment
   status TEXT NOT NULL DEFAULT 'open',      -- "open" | "resolved" | "applied" | "dismissed"
   created_at TEXT NOT NULL
