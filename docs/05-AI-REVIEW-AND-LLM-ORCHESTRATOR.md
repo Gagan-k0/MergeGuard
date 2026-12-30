@@ -1,0 +1,84 @@
+# 05 — Zero-Key AI Chat Bridges, Cloud LLM Router & Review Orchestrator (`packages/llm` + `packages/core`)
+
+MergeGuard works **with zero paid API keys** by connecting directly to your normal AI chat or local open models, while also supporting cloud LLM API keys when unattended automation is desired.
+
+---
+
+## 1. The 5 AI Execution Backends (`packages/llm`)
+
+All backends implement one unified `AiInferenceEngine` port:
+
+```ts
+export type AiBackendName =
+  | "chat_bridge"        // Zero-Key: Normal Chat via MCP or Copy/Paste Prompt-Pack Relay
+  | "agent_cli"          // Zero-Key: Local installed authenticated CLIs (claude, codex, gemini, opencode)
+  | "ollama"             // Zero-Key: Local offline Ollama / LM Studio / vLLM
+  | "gemini"             // Optional Cloud API key (has generous free tier)
+  | "openai"             // Optional Cloud API key
+  | "anthropic"          // Optional Cloud API key
+  | "openai_compatible"  // OpenRouter / LiteLLM / custom endpoint
+  | "mock";              // Deterministic offline test & demo mode
+```
+
+### Auto-Detection Order (`resolveDefaultBackend()`)
+When `MERGEGUARD_LLM_PROVIDER` is not explicitly set:
+1. If any cloud key is configured (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) -> select that cloud provider.
+2. Else probe `http://127.0.0.1:11434/api/tags` (`Ollama` running locally with a downloaded model) -> select `"ollama"`.
+3. Else check if a user-installed coding CLI (`claude`, `codex`, `gemini`, `opencode`) is available on `PATH` (when `MERGEGUARD_ALLOW_AGENT_CLI=true`) -> select `"agent_cli"`.
+4. Else default seamlessly to **`"chat_bridge"`** (Normal Chat / MCP + Prompt-Pack Relay) — **never crashes asking for a paid API key!**
+
+---
+
+## 2. How Zero-Key "Normal Chat" (`chat_bridge`) Works End-to-End
+
+Designed so a user chatting with **Antigravity, Claude, ChatGPT, Gemini, or Cursor** can drive MergeGuard without ever creating an API key:
+
+### Path A — Live MCP Connection (Automatic inside Chat!)
+1. User registers `apps/mcp` once in their AI assistant (Antigravity / Claude Desktop / Cursor / Windsurf).
+2. User clicks **"Review via Chat"** in Web UI (or webhook puts PR into `status = 'awaiting_external_ai'`, or user runs `mergeguard review --chat-bridge`).
+3. MergeGuard runs deterministic Context Graph + AST + static/OSV/`ast-grep` analysis, redacts secrets, and saves a `chat_relay_sessions` row containing:
+   - `prompt_pack_md` (bounded numbered diff + context + strict JSON schema instructions)
+   - `valid_lines_json` (for post-submission `422` validation)
+4. Inside their normal chat window, the user says:
+   > *"Check MergeGuard for pending reviews and review them."*
+5. The chat assistant calls:
+   - `mergeguard_list_pending_relays` -> finds pending PRs
+   - `mergeguard_claim_relay_prompt` -> receives the complete context-engineered Prompt Pack
+   - Assistant reasons over the code directly inside the normal chat!
+   - `mergeguard_submit_relay_result` -> sends the structured JSON review back to MergeGuard!
+6. MergeGuard validates every line number, merges SARIF findings, persists `review_runs` + `review_comments`, renders Mermaid diagrams in Web UI, and publishes directly to GitHub if connected!
+
+### Path B — Universal Web / CLI Copy-Paste Relay (Works With ANY Free Browser Chat)
+1. In Web UI (`/reviews/[prId]` -> **"No-Key Chat Relay"** tab) or CLI (`mergeguard review --prompt-only`):
+   - Click **"Copy Review Prompt Pack"** (already secret-redacted!).
+   - Paste into ChatGPT, Claude, Gemini, or this chat window.
+   - Paste the AI's JSON (or Markdown) reply into the **"Apply AI Response"** box (or `mergeguard apply-review --run <id>`).
+   - MergeGuard parses, validates diff lines, saves to DB, and posts to GitHub!
+
+### Path C — Local Installed Agent CLI Bridge (`AgentCliProvider`)
+- Opt-in adapter (`MERGEGUARD_AGENT_CLI=claude|codex|gemini`) that invokes the already-signed-in CLI via `execFile` (`shell: false`, strict timeout, stdin prompt pipe) to return structured JSON automatically in background workers!
+
+---
+
+## 3. Unified Diff Parser & Right-Side Line Validator (`packages/core/src/diff.ts`)
+
+1. Parses raw unified diff per file (`@@ -oldStart,oldCount +newStart,newCount @@`).
+2. Builds `validRightLines: Set<number>` (all `+` and ` ` context lines on the right side).
+3. Formats numbered diff lines (`+  42 | const ok = ...`) so any AI backend references exact right-side line numbers.
+4. Filters out lockfiles, binaries, generated files, and `.mergeguard.yaml` `path_filters`.
+5. Validates returned findings: if a finding cites a line outside `validRightLines`, moves it to `unanchoredFindings` in the Walkthrough summary so zero findings are dropped and zero `422` errors hit GitHub.
+
+---
+
+## 4. Two-Stage AI Review Pipeline (`packages/core/src/reviewPipeline.ts`)
+
+### Stage 1 — Walkthrough, Cohorts, Diagram, Risk & Attack Surface
+- Generates `summaryMd`, logical `fileGroups` cohorts, auto-selected Mermaid diagram (`sequenceDiagram`, `flowchart`, `erDiagram`, `classDiagram`), `effortScore` (`1–5`), `mergeRisk` (`Minimal`–`Critical`), optional `poem`, `slopAssessment`, and `attackSurface` delta.
+
+### Stage 2 — Line-by-Line Findings, One-Click Suggestions & AI Agent Prompts
+- Each finding includes:
+  - `path`, `line`, `endLine`, `severity` (`critical|high|medium|low|nit`), `category`
+  - `title`, `bodyMd`
+  - `suggestionCode`: exact drop-in replacement lines for GitHub ```` ```suggestion ````
+  - `aiAgentPrompt`: crisp, copy-pasteable engineering prompt containing file path, line, invariant broken, and test requirement so the developer can hand the fix straight to any coding agent!
+- Applies `.mergeguard.yaml` `reviews.profile` (`essential | balanced | assertive`) and deduplicates against static/SARIF findings.
