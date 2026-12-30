@@ -191,6 +191,8 @@ export interface SlopAssessment {
   signals: Array<{ kind: string; detail: string; files: string[] }>;
 }
 
+export type CommentBucket = "inline" | "outside_diff_range" | "nitpick";
+
 export interface ReviewCommentInput {
   path: string;
   line: number;
@@ -202,6 +204,7 @@ export interface ReviewCommentInput {
   bodyMd: string;
   suggestionCode?: string | null;
   aiAgentPrompt?: string | null;
+  commentBucket?: CommentBucket;
 }
 
 export interface ReviewCommentRecord extends ReviewCommentInput {
@@ -210,12 +213,29 @@ export interface ReviewCommentRecord extends ReviewCommentInput {
   prId: string;
   externalCommentId: string | null;
   side: "RIGHT";
+  commentBucket: CommentBucket;
   fingerprint: string;
   verifiedByCritic: boolean;
   criticConfidence: number;
   externalIssueKey: string | null;
   status: "open" | "resolved" | "applied" | "dismissed";
   createdAt: string;
+}
+
+export interface CodingPlanRecord {
+  id: string;
+  repoId: string;
+  issueProvider: "github" | "jira" | "linear" | "manual";
+  issueKey: string | null;
+  title: string;
+  planMd: string;
+  impactedFiles: Array<{ path: string; reason: string }>;
+  phases: Array<{ title: string; tasks: string[]; acceptanceCriteria: string[] }>;
+  agentPrompt: string;
+  version: number;
+  status: "draft" | "approved" | "handed_off" | "completed";
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ReviewRunRecord {

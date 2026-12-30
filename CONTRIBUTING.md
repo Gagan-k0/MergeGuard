@@ -44,7 +44,7 @@ Recommended `<scope>` values: `core`, `db`, `llm`, `context`, `tools`, `github`,
 
 ## 4. Architecture Decision Records (ADRs) & Spec-First Rule
 
-1. Every major architectural change or new subsystem must first update the relevant specification in `docs/` (`docs/00`–`16`, or add an ADR section in [docs/02-MONOREPO-TECH-STACK-AND-ENV.md](./docs/02-MONOREPO-TECH-STACK-AND-ENV.md)).
+1. Every major architectural change or new subsystem must first update the relevant specification in `docs/` (`docs/00`–`17`, or add an ADR section in [docs/02-MONOREPO-TECH-STACK-AND-ENV.md](./docs/02-MONOREPO-TECH-STACK-AND-ENV.md)).
 2. Keep shared logic inside `packages/*`; avoid duplicating diff parsing, scoring, LLM orchestration, or database queries across `apps/*`.
 
 ---
@@ -66,7 +66,7 @@ For complete branch protection rules, GitHub Projects workflow, label sync, and 
 
 | Milestone | Scope | Spec Reference |
 |---|---|---|
-| `M0: Architecture & Docs` | Complete end-to-end specs, GitHub setup & governance | `docs/00`–`16` |
+| `M0: Architecture & Docs` | Complete end-to-end specs, GitHub setup & governance | `docs/00`–`17` |
 | `M1: Core + DB + Triage` | Monorepo, `node:sqlite` schema, diff parser, triage engine, 4-layer config | Phase 0–1 |
 | `M2: Context Graph + Zero-Key AI` | Live code graph, Chat/CLI/Ollama/Cloud inference, 2-stage review pipeline | Phase 2 |
 | `M3: Static Tools & Gates` | Secret/OSV/SAST/linter/`ast-grep` runner + Pre-merge Check Runs | Phase 3 |

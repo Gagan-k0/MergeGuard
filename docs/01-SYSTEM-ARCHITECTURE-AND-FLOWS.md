@@ -215,3 +215,17 @@ sequenceDiagram
   WEB-->>TUN: 202 Accepted
   TUN-->>RELAY: Relay 202 back to GitHub
 ```
+
+---
+
+### Flow 11 — Issue Planner & Coding Agent Self-Healing Loop
+
+```mermaid
+flowchart LR
+  ISS["GitHub / Jira / Linear Issue"] --> PLAN["Issue Planner (@mergeguard plan)"]
+  PLAN -->|"Code Graph + Rules -> Phased Plan"| EDIT["Plan Editor (/plans or Issue Comments)"]
+  EDIT -->|"Agent Prompt"| AGENT["Coding Agent (Antigravity, Claude, Codex, Cursor)"]
+  AGENT -->|"Edits Files"| LOOP["mergeguard review --agent (Skill / Hook)"]
+  LOOP -->|"Actionable aiAgentPrompt + Suggestions"| AGENT
+  LOOP -->|"0 Critical/High Issues"| PR["Clean PR Opened for Human Review"]
+```

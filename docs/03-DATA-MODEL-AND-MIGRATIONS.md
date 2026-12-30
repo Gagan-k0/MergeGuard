@@ -9,6 +9,7 @@ All tables live in a single database (`<monorepoRoot>/data/mergeguard.sqlite` lo
 ```mermaid
 erDiagram
   repositories ||--o{ pull_requests : "tracks"
+  repositories ||--o{ coding_plans : "plans"
   repositories ||--o{ learnings : "scopes"
   repositories ||--o{ code_graph_nodes : "indexes"
   repositories ||--o{ security_scans : "scans"
@@ -158,6 +159,7 @@ CREATE TABLE IF NOT EXISTS review_comments (
   suggestion_code TEXT,
   ai_agent_prompt TEXT,
   fingerprint TEXT,                         -- SHA-256(prId + path + category + normalizedTitle) for dedup
+  comment_bucket TEXT NOT NULL DEFAULT 'inline', -- "inline" | "outside_diff_range" | "nitpick"
   verified_by_critic INTEGER NOT NULL DEFAULT 1,
   critic_confidence REAL NOT NULL DEFAULT 1.0,
   external_issue_key TEXT,                  -- Created Jira/Linear issue if filed from comment
@@ -339,6 +341,22 @@ CREATE TABLE IF NOT EXISTS job_queue (
   last_error TEXT,
   run_after TEXT NOT NULL,
   locked_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS coding_plans (
+  id TEXT PRIMARY KEY,
+  repo_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
+  issue_provider TEXT NOT NULL,             -- "github" | "jira" | "linear" | "manual"
+  issue_key TEXT,                           -- e.g. "#42" or "ENG-128"
+  title TEXT NOT NULL,
+  plan_md TEXT NOT NULL,
+  impacted_files_json TEXT NOT NULL DEFAULT '[]',
+  phases_json TEXT NOT NULL DEFAULT '[]',
+  agent_prompt TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'draft',     -- "draft" | "approved" | "handed_off" | "completed"
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

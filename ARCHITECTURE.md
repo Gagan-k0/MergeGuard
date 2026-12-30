@@ -113,9 +113,9 @@ Follow a single PR (`acme/payments-api#294`) from `git push` to merge so you can
    - **Stage 1 Generator (`fast` tier):** Produces Walkthrough summary, grouped file cohorts, Mermaid diagram (`sequenceDiagram` / `flowchart` / `erDiagram` / `classDiagram`), Review Effort (`1–5`), and Merge Risk (`Minimal`–`Critical`).
    - **Stage 2 Generator (`deep` tier):** Analyzes numbered diff chunks + Code Graph context to produce candidate findings with ```` ```suggestion ```` patches and **AI Agent Handoff Prompts**.
    - **Stage 3 Critic Verifier (Anti-Hallucination Pass):** Independently audits candidate findings in a clean prompt (no generator reasoning bias) against actual diff lines, symbol existence, active `learnings`, and comment fingerprints (`fingerprint`). Drops contradicted/low-confidence (`<0.70`) or already-posted duplicate findings, recording `critic_dropped_count`.
-   - **Line Validation & Salvage:** Any comment whose `line` falls outside `validRightLines` is moved safely into the Walkthrough's *Additional Notes* so zero `422` errors occur.
+   - **Line Validation & Categorized Buckets:** Comments on valid right-side diff lines go into **`inline`** (with ```` ```suggestion ```` + AI prompt); adjacent untouched-file/caller issues go into **`outside_diff_range`**; minor polish goes into collapsible **`nitpick`** `<details>` blocks; repeated patterns group cleanly without spam.
 6. **Step 6 — Publish, Gate & Auto-Resolve (`packages/git-hosts`):**
-   - Upserts single idempotent Walkthrough comment (`<!-- mergeguard:walkthrough -->`) with interactive Finishing-Touch checkboxes.
+   - Upserts single idempotent Walkthrough comment (`<!-- mergeguard:walkthrough -->`) sorted by **dependency-ordered Change Stack** with interactive Finishing-Touch checkboxes.
    - Publishes inline multi-line/single-line ```` ```suggestion ```` comments.
    - Auto-resolves earlier open threads whose flagged lines were cleanly fixed in this commit (`resolveThread`).
    - Publishes native GitHub Check Runs (`pr_title_desc`, `docstring_coverage`, `linked_issue_scope`, `security_gate`, and custom NL checks) in Warning or blocking Error mode.

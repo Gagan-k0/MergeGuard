@@ -29,9 +29,9 @@ Never advance to the next phase until the current phase's verification gate pass
    - `src/rules.ts` (4-layer enterprise config hierarchy, `.mergeguard.yaml`, `.coderabbit.yaml` compatibility import, `.mergeguard/pre-merge-checks/*.yaml`, `AGENTS.md`/`CLAUDE.md`/`.cursorrules` discovery, glob `path_filters`).
    - `tests/diff.test.ts`, `tests/triage.test.ts`, `tests/rules.test.ts`.
 2. **`packages/db`:**
-   - `src/client.ts` (`resolveDbPath()`, `DatabaseSync`, WAL + foreign_keys + busy_timeout, migration runner `001_initial.sql` covering all 21 tables incl. `chat_relay_sessions`, `users`, `api_keys`, `audit_logs`, `worker_heartbeats`, implementing `StorageRepository` with JS ISO-8601 timestamps).
-   - `src/seed.ts` (4 repos, 9 demo PRs across all states/priorities + External Gate demo, 3 review runs + comments + walkthroughs + Mermaid diagrams, 4 learnings, sample pre-merge checks, audit logs, and report).
-   - Repositories: `prs.ts`, `repos.ts`, `reviews.ts`, `relay.ts`, `learnings.ts`, `graph.ts`, `security.ts`, `reports.ts`, `audit.ts`, `users.ts`, `queue.ts`.
+   - `src/client.ts` (`resolveDbPath()`, `DatabaseSync`, WAL + foreign_keys + busy_timeout, migration runner `001_initial.sql` covering all 22 tables incl. `coding_plans`, `chat_relay_sessions`, `users`, `api_keys`, `audit_logs`, `worker_heartbeats`, implementing `StorageRepository` with JS ISO-8601 timestamps).
+   - `src/seed.ts` (4 repos, 9 demo PRs across all states/priorities + External Gate demo, 3 review runs + comments across buckets + walkthroughs + Mermaid diagrams, 2 sample coding plans, 4 learnings, sample pre-merge checks, audit logs, and report).
+   - Repositories: `prs.ts`, `repos.ts`, `plans.ts`, `reviews.ts`, `relay.ts`, `learnings.ts`, `graph.ts`, `security.ts`, `reports.ts`, `audit.ts`, `users.ts`, `queue.ts`.
    - `tests/db.test.ts` (isolated temp SQLite file tests).
 
 **Phase 1 Gate:** `node --test packages/core/tests/*.test.ts packages/db/tests/*.test.ts` passes 100%; `npx tsc --noEmit` passes.
@@ -104,7 +104,7 @@ Never advance to the next phase until the current phase's verification gate pass
    ```
 2. Configure `apps/web/next.config.ts` (`serverExternalPackages: ["node:sqlite"]`, `transpilePackages` for `@mergeguard/*`).
 3. Implement all API Route Handlers (`/api/*`, `/api/v1/metrics`, `/api/v1/learnings`, `/api/local-review`, `/api/relays/pending`, `/api/setup/status`, `/api/setup/test`, `/api/reviews/[runId]/submit-relay`, `/api/webhooks/github`) + optional OIDC/RBAC middleware (`MERGEGUARD_AUTH_MODE=local|oidc`).
-4. Implement all Web UI routes (`/`, `/reviews/[prId]`, `/repos`, `/learnings`, `/security`, `/analytics`, `/audit`, `/settings`, `/setup`) with Mermaid diagram viewer and No-Key Chat Relay tab.
+4. Implement all Web UI routes (`/`, `/reviews/[prId]`, `/plans`, `/repos`, `/learnings`, `/security`, `/analytics`, `/audit`, `/settings`, `/setup`) with Mermaid diagram viewer, Change-Stack & Comment Bucket tabs, Plan Editor, and No-Key Chat Relay tab.
 
 **Phase 5 Gate:** `npm run typecheck`, `npm --workspace=apps/web run lint`, and `npm --workspace=apps/web run build` pass cleanly; live server HTTP smoke checks return `200`.
 
@@ -112,9 +112,9 @@ Never advance to the next phase until the current phase's verification gate pass
 
 ## Phase 6 — `apps/cli`, Coding Agent Skills, `apps/vscode-ext` & Bidirectional `apps/mcp`
 
-1. **`apps/cli`:** Implement `init`, `review` (`--staged`, `--base`, `--agent`, `--prompt-only`, `--json`), `apply-review`, `triage`, `checks`, `security-scan`, `config validate`, `tunnel`, `worker`, plus `apps/cli/skills/mergeguard-review/SKILL.md`.
+1. **`apps/cli`:** Implement `init`, `skills install`, `plan`, `review` (`--staged`, `--base`, `--agent`, `--prompt-only`, `--json`), `apply-review`, `triage`, `checks`, `security-scan`, `config validate`, `tunnel`, `worker`, plus `apps/cli/skills/mergeguard-review/SKILL.md`.
 2. **`apps/vscode-ext`:** TreeView, `DiagnosticCollection`, *"Fix with AI suggestion"* & *"Export Prompt Pack"* actions, `esbuild` bundle to `out/extension.js`.
-3. **`apps/mcp`:** Stdio/SSE MCP server exposing all **22 bidirectional tools** (including `mergeguard_list_pending_relays`, `mergeguard_prepare_pr_review`, `mergeguard_claim_relay_prompt`, `mergeguard_submit_relay_result` so normal chat runs reviews end-to-end with zero API keys!).
+3. **`apps/mcp`:** Stdio/SSE MCP server exposing all **25 bidirectional tools** (including `mergeguard_list_pending_relays`, `mergeguard_prepare_pr_review`, `mergeguard_claim_relay_prompt`, `mergeguard_submit_relay_result`, `mergeguard_create_coding_plan`, `mergeguard_triage_issue`, `mergeguard_create_code_task`).
 
 **Phase 6 Gate:** CLI tests pass, VS Code `compile` succeeds, MCP JSON-RPC tool tests (including Chat-Bridge roundtrip!) pass 100%.
 

@@ -87,9 +87,9 @@ MergeGuard/
 | [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | Open-source community participation standards |
 | [SECURITY.md](./SECURITY.md) | Threat model, zero-trust PR isolation, secret redaction & reporting |
 | [docs/00-INDEX-AND-ROADMAP.md](./docs/00-INDEX-AND-ROADMAP.md) | Complete Free + Pro + Security + Enterprise parity matrix & Phase 0–8 roadmap |
-| [docs/01-SYSTEM-ARCHITECTURE-AND-FLOWS.md](./docs/01-SYSTEM-ARCHITECTURE-AND-FLOWS.md) | Deep architecture & 10 end-to-end sequence/flow diagrams |
+| [docs/01-SYSTEM-ARCHITECTURE-AND-FLOWS.md](./docs/01-SYSTEM-ARCHITECTURE-AND-FLOWS.md) | Deep architecture & 11 end-to-end sequence/flow diagrams |
 | [docs/02-MONOREPO-TECH-STACK-AND-ENV.md](./docs/02-MONOREPO-TECH-STACK-AND-ENV.md) | Monorepo layout, dependency DAG, Node 24/SQLite+Postgres stack, ADRs |
-| [docs/03-DATA-MODEL-AND-MIGRATIONS.md](./docs/03-DATA-MODEL-AND-MIGRATIONS.md) | Full relational schema (21 tables), state machines, indexes |
+| [docs/03-DATA-MODEL-AND-MIGRATIONS.md](./docs/03-DATA-MODEL-AND-MIGRATIONS.md) | Full relational schema (22 tables), state machines, indexes |
 | [docs/04-CODE-GRAPH-AND-CONTEXT-ENGINE.md](./docs/04-CODE-GRAPH-AND-CONTEXT-ENGINE.md) | Live structural AST code graph, attack-surface delta, semantic index, 1:1 budgeter, slop detector |
 | [docs/05-AI-REVIEW-AND-LLM-ORCHESTRATOR.md](./docs/05-AI-REVIEW-AND-LLM-ORCHESTRATOR.md) | Zero-Key AI Bridges, Cloud router, Planner -> Generator -> Critic Verifier pipeline, Rebase/Dedup |
 | [docs/06-STATIC-TOOLS-AND-AST-GREP.md](./docs/06-STATIC-TOOLS-AND-AST-GREP.md) | 50+ linter/SAST/supply-chain/IaC/OpenAPI registry, `ast-grep`, SARIF normalizer, sandbox |
@@ -97,12 +97,13 @@ MergeGuard/
 | [docs/08-TRIAGE-LEARNINGS-AND-CONFIG.md](./docs/08-TRIAGE-LEARNINGS-AND-CONFIG.md) | PR Triage (`P0`–`P3`, External Gate), 4-layer config hierarchy, Adaptive Learnings |
 | [docs/09-GIT-HOST-AND-INTEGRATION-SPEC.md](./docs/09-GIT-HOST-AND-INTEGRATION-SPEC.md) | GitHub/GitLab/Bitbucket/Azure adapters, Reverse Tunnel, Jira/Linear, Slack/Discord/Teams/Email |
 | [docs/10-WEB-APP-API-AND-UX-SPEC.md](./docs/10-WEB-APP-API-AND-UX-SPEC.md) | Next.js Web Console, No-Key Chat Relay UI, RBAC/SSO/Audit UI, Metrics API & CSV exports |
-| [docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md](./docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md) | `mergeguard` CLI, Agent Skills, VS Code & JetBrains specs, 22 MCP tools |
+| [docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md](./docs/11-CLI-IDE-AND-MCP-SERVER-SPEC.md) | `mergeguard` CLI (`init`, `skills`, `plan`, `review`), VS Code & JetBrains specs, 25 MCP tools |
 | [docs/12-SECURITY-TESTING-AND-OPS.md](./docs/12-SECURITY-TESTING-AND-OPS.md) | Threat model, ephemeral sandboxing, offline test pyramid, AI precision/recall evals, Docker Compose |
 | [docs/13-IMPLEMENTATION-PLAYBOOK.md](./docs/13-IMPLEMENTATION-PLAYBOOK.md) | Step-by-step Phase 0 -> Phase 8 build playbook with exact commands and gates |
 | [docs/14-USER-SETUP-AND-ONBOARDING.md](./docs/14-USER-SETUP-AND-ONBOARDING.md) | Complete end-user setup guide (Zero-Key Chat Mode, Ollama, GitHub PAT, GitHub App + Tunnel, Docker) |
 | [docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md](./docs/15-GITHUB-OPEN-SOURCE-GOVERNANCE.md) | GitHub repo setup, Branch Protection, Milestones, Labels, Projects & Release guide |
 | [docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md](./docs/16-CANONICAL-CONTRACTS-AND-SCHEMAS.md) | Shared TypeScript interfaces, URL-safe IDs, `StorageRepository` & Relay JSON contracts |
+| [docs/17-ISSUE-PLANNER-AND-AGENT-LOOPS.md](./docs/17-ISSUE-PLANNER-AND-AGENT-LOOPS.md) | Issue Planner (`@mergeguard plan`), Issue Triage, Agent Skills/Hooks & Self-Healing Loops |
 
 ---
 

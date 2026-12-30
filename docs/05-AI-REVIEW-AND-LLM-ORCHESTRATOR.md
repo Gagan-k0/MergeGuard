@@ -108,3 +108,18 @@ When a PR updates (`synchronize`) with an existing `last_reviewed_sha`:
    - Do **not** diff `lastReviewedSha..headSha` (which pulls in unrelated `main` history).
    - Fall back safely to the full PR diff (`baseBranch...headSha`) while suppressing duplicate re-posts using `review_comments.fingerprint`.
 4. Update `pull_requests.last_reviewed_sha = headSha` only after review completion.
+
+---
+
+## 6. Walkthrough Formatting, Change-Stack Ordering & Comment Buckets
+
+To maximize developer speed and avoid flooding inline PR threads:
+
+1. **Collapsible Walkthrough & Dependency-Ordered "Change Stack":**
+   - Wrap the Walkthrough in `<details>` (honoring `.mergeguard.yaml` `reviews.collapse_walkthrough`, default collapsible for clean PRs).
+   - Order files in the Walkthrough **by architectural dependency / reading order** (*Schema/Types -> Core Domain -> DB/Storage -> API Routes -> UI -> Tests*) rather than alphabetical filenames.
+2. **Four Explicit Comment Buckets (`commentBucket`):**
+   - **`inline` (Actionable Bug/Security/Logic):** Posted directly on valid right-side diff lines with native ```` ```suggestion ```` patches + copyable **AI Agent Handoff Prompt**.
+   - **`outside_diff_range`:** Issues detected by the AST Code Graph in adjacent untouched lines or downstream caller files that GitHub forbids posting inline (`422`). Grouped under an explicit **"Outside Diff Range Comments"** section in the review summary so critical cross-file breakages are never lost!
+   - **`nitpick`:** Minor style, naming, or polish suggestions placed inside a collapsible **`<details><summary>Nitpick comments</summary>`** section (`balanced`/`assertive` profiles; suppressed under `essential`/`quiet`).
+   - **Duplicate Consolidation:** Repeated patterns sharing a category/rule across multiple lines are grouped cleanly rather than spamming redundant inline threads.

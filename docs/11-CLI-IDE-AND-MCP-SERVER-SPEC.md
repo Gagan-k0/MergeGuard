@@ -9,6 +9,8 @@ Single TypeScript entry point (`apps/cli/src/index.ts`, `"bin": { "mergeguard": 
 | Command | Purpose & Flags |
 |---|---|
 | `mergeguard init` | **Interactive Setup Wizard:** Detects Node/Git/Ollama/installed CLIs (`claude`, `codex`, `gemini`), generates `.env.local` & `.mergeguard.yaml`, optionally registers MCP server config for Antigravity/Claude/Cursor, and seeds demo DB |
+| `mergeguard skills install` | Auto-discovers installed coding agents (Antigravity, Claude Code, Codex, Gemini CLI, Cursor) and installs MergeGuard self-review skills & optional pre-commit/stop hooks |
+| `mergeguard plan` | **Issue Planner:** Generates a Code-Graph-backed phased implementation plan & coding-agent prompt from an issue URL/key (`#42`, `ENG-128`) or prompt string |
 | `mergeguard review` | Reviews local git diff (`--staged`, `--uncommitted`, `--base <branch>`).<br>Modes: `--agent` (compact coding-agent output), `--prompt-only` (Zero-Key Chat Prompt Pack to stdout/clipboard), `--plain`, `--json`, `--provider <chat_bridge\|agent_cli\|ollama\|gemini\|openai\|anthropic\|mock>`, `--fail-on <critical\|high>` |
 | `mergeguard apply-review` | Applies a response copied from Normal Chat (`--run <id> --file <resp.json>` or stdin) -> validates diff lines, saves to DB, and optionally publishes to GitHub (`--publish`) |
 | `mergeguard triage` | Terminal PR triage queue (`--priority P0..P3`, `--action-only`, `--repo`, `--sync`, `--json`) |
@@ -38,7 +40,7 @@ Installable skill enabling Claude Code, Codex, Gemini CLI, and Antigravity to ex
 
 Runs over **stdio** (for Antigravity, Claude Desktop, Cursor, Windsurf) and optional **HTTP/SSE**. Unlike read-only MCP tools, MergeGuard's MCP server supports **both reading/management AND executing Zero-Key Chat-Bridge reviews right inside your normal chat**!
 
-### Complete MCP Tool Catalog (22 Tools)
+### Complete MCP Tool Catalog (25 Tools)
 
 | Category | Tool Name | Purpose |
 |---|---|---|
@@ -64,3 +66,6 @@ Runs over **stdio** (for Antigravity, Claude Desktop, Cursor, Windsurf) and opti
 | | `mergeguard_get_analytics` | Returns metrics KPIs & Knowledge Base coverage |
 | | `mergeguard_generate_report` | Generates on-demand standup/digest report |
 | | `mergeguard_get_audit_logs` | Queries governance audit log events |
+| **Issue Planner & Agent Tasks** | `mergeguard_create_coding_plan` | Researches Code Graph + rules to generate a phased Coding Plan from an issue or prompt |
+| | `mergeguard_triage_issue` | Investigates a bug issue against the Code Graph + recent PRs and returns root-cause analysis |
+| | `mergeguard_create_code_task` | Packages an approved Coding Plan or unresolved PR comments into an agent-ready task payload |
