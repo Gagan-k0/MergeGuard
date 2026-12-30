@@ -1,0 +1,27 @@
+name: PR Hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-pr-title:
+    name: Validate Conventional PR Title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title format
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+            const title = process.env.PR_TITLE || "";
+            const re = /^(feat|fix|docs|refactor|test|chore|perf|security|ci|build)(\([a-z0-9-]+\))?!?: .{3,}/;
+            if (!re.test(title)) {
+              console.error("PR title must follow Conventional Commits, e.g. feat(core): add diff parser. Got:", title);
+              process.exit(1);
+            }
+            console.log("Valid Conventional PR title:", title);
+          '

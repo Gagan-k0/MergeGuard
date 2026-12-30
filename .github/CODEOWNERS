@@ -1,0 +1,8 @@
+# Default code owner for MergeGuard
+* @Gagan-k0
+
+# Architecture, security, and CI require maintainer review
+/ARCHITECTURE.md @Gagan-k0
+/SECURITY.md @Gagan-k0
+/docs/ @Gagan-k0
+/.github/ @Gagan-k0

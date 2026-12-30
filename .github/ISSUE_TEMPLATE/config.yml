@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/Gagan-k0/MergeGuard/security/advisories/new
+    about: Please report security issues privately via GitHub Security Advisories instead of a public issue.
+  - name: Setup & Onboarding Guide
+    url: https://github.com/Gagan-k0/MergeGuard/blob/main/docs/14-USER-SETUP-AND-ONBOARDING.md
+    about: Step-by-step instructions for Zero-Key Chat Mode, Ollama, GitHub PAT, GitHub App, and Docker.

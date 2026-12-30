@@ -1,0 +1,17 @@
+[
+  { "name": "phase-0", "color": "0e8a16", "description": "Monorepo foundation and CI setup" },
+  { "name": "phase-1", "color": "0e8a16", "description": "Core types, diff parser, DB, triage, and config" },
+  { "name": "phase-2", "color": "1d76db", "description": "Code graph, Zero-Key AI bridges, and review pipeline" },
+  { "name": "phase-3", "color": "1d76db", "description": "Static tools, ast-grep, OSV, and pre-merge gates" },
+  { "name": "phase-4", "color": "5319e7", "description": "GitHub App, webhooks, publisher, tunnel, and worker" },
+  { "name": "phase-5", "color": "5319e7", "description": "Web console, RBAC, audit logs, and analytics" },
+  { "name": "phase-6", "color": "fbca04", "description": "CLI, Agent Skills, VS Code extension, and MCP server" },
+  { "name": "phase-7", "color": "fbca04", "description": "GitLab, Bitbucket, Azure, Jira, Linear, and ChatOps" },
+  { "name": "phase-8", "color": "d93f0b", "description": "Docker, PostgreSQL adapter, and AI eval suite" },
+  { "name": "zero-key-ai", "color": "0075ca", "description": "Normal chat bridge, Ollama, and agent CLI backends" },
+  { "name": "security", "color": "b60205", "description": "Security scanning, sandboxing, RBAC, and secrets" },
+  { "name": "triage", "color": "006b75", "description": "Cross-repo PR triage and priority scoring" },
+  { "name": "good first issue", "color": "7057ff", "description": "Great entry point for new open-source contributors" },
+  { "name": "help wanted", "color": "008672", "description": "Community contributions welcome" },
+  { "name": "documentation", "color": "0075ca", "description": "Architecture, specs, and onboarding docs" }
+]
